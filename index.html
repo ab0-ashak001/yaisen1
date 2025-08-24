@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الفواتير المتكامل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --bg-gradient: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+            --sidebar-width: 250px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        body {
+            background: #f5f7fb;
+            color: #333;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+        
+        /* تحسينات للهاتف */
+        .mobile-header {
+            display: none;
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .mobile-header .menu-toggle {
+            font-size: 24px;
+        }
+        
+        .auth-container {
+            display: flex;
+            height: 100vh;
+            background: var(--bg-gradient);
+            overflow: hidden;
+        }
+        
+        .login-section {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #fff;
+            max-width: 500px;
+            margin: 0 auto;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 2;
+            animation: slideInLeft 0.5s ease;
+        }
+        
+        .info-section {
+            flex: 1.5;
+            background: var(--bg-gradient);
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            animation: slideInRight 0.5s ease;
+        }
+        
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo i {
+            font-size: 50px;
+            color: var(--primary);
+            margin-bottom: 15px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .logo h1 {
+            font-size: 28px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .welcome-text {
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .login-form {
+            width: 100%;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 10px rgba(58, 123, 213, 0.3);
+        }
+        
+        .password-toggle {
+            position: absolute;
+            left: 15px;
+            top: 45px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .password-strength {
+            height: 5px;
+            margin-top: 8px;
+            border-radius: 5px;
+            background: #eee;
+            overflow: hidden;
+        }
+        
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .password-strength-weak {
+            background: #ff4757;
+            width: 33%;
+        }
+        
+        .password-strength-medium {
+            background: #ffa502;
+            width: 66%;
+        }
+        
+        .password-strength-strong {
+            background: #2ed573;
+            width: 100%;
+        }
+        
+        .password-hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(58, 123, 213, 0.4);
+            margin-bottom: 20px;
+        }
+        
+        .btn-login:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(58, 123, 213, 0.6);
+        }
+        
+        .social-login {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .social-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 0 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .social-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .social-btn i {
+            margin-left: 8px;
+            font-size: 18px;
+        }
+        
+        .google-btn {
+            background: #DB4437;
+        }
+        
+        .facebook-btn {
+            background: #4267B2;
+        }
+        
+        .microsoft-btn {
+            background: #00A4EF;
+        }
+        
+        .auth-links {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .auth-links a {
+            color: var(--primary);
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 14px;
+        }
+        
+        .auth-links a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Dashboard Styles */
+        .dashboard {
+            display: none;
+            grid-template-columns: var(--sidebar-width) 1fr;
+            min-height: 100vh;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .dashboard.loaded {
+            opacity: 1;
+        }
+        
+        .sidebar {
+            background: var(--primary);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        
+        .sidebar-header h2 {
+            font-size: 22px;
+            margin-top: 10px;
+        }
+        
+        .user-role {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 5px;
+            display: inline-block;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            margin-top: 20px;
+        }
+        
+        .sidebar-menu li {
+            padding: 15px 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        
+        .sidebar-menu li:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-menu li.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-right: 4px solid white;
+        }
+        
+        .sidebar-menu li i {
+            margin-left: 10px;
+        }
+        
+        .admin-only {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+            padding-top: 20px;
+        }
+        
+        .admin-only li {
+            opacity: 0.7;
+        }
+        
+        .main-content {
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-menu img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+        
+        .cards-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-title {
+            font-size: 16px;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+        
+        .card-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: rgba(67, 97, 238, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .card-trend {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 14px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background: rgba(76, 201, 240, 0.2);
+            color: var(--success);
+        }
+        
+        .card-trend.negative {
+            background: rgba(247, 37, 133, 0.2);
+            color: var(--warning);
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .btn {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            height: 300px;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .summary-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .summary-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .summary-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+        
+        .summary-card .label {
+            color: var(--gray);
+        }
+        
+        .overdue-invoices {
+            border-left: 4px solid var(--warning);
+        }
+        
+        .tips-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .tip-card {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-right: 4px solid var(--primary);
+            transition: transform 0.3s ease;
+        }
+        
+        .tip-card:hover {
+            transform: translateX(5px);
+        }
+        
+        .tip-card h4 {
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--warning);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* واجهة الإكسل للفواتير */
+        .excel-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .excel-table th, .excel-table td {
+            border: 1px solid #e0e0e0;
+            padding: 12px 15px;
+            text-align: center;
+        }
+        
+        .excel-table th {
+            background-color: #f5f7fb;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .excel-table input {
+            width: 100%;
+            border: none;
+            outline: none;
+            padding: 8px;
+            text-align: center;
+            background: transparent;
+        }
+        
+        .excel-table input:focus {
+            background: rgba(67, 97, 238, 0.05);
+            border-radius: 4px;
+        }
+        
+        .excel-table .row-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .excel-table .row-actions button {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        /* الإشعارات */
+        .notifications-container {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            max-width: 350px;
+        }
+        
+        .notification {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            animation: slideInLeft 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .notification::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            animation: notificationProgress 5s linear;
+        }
+        
+        @keyframes notificationProgress {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+        
+        .notification i {
+            margin-left: 10px;
+            font-size: 20px;
+            color: var(--primary);
+        }
+        
+        .notification.success i {
+            color: var(--success);
+        }
+        
+        .notification.warning i {
+            color: var(--warning);
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .notification-message {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .notification-close {
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        /* سلة المحذوفات */
+        .trash-items {
+            background: #fff8f8;
+        }
+        
+        /* إعدادات الحساب */
+        .account-settings {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+        }
+        
+        .account-sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+        
+        .account-sidebar .menu-item {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .account-sidebar .menu-item:hover {
+            background: #f5f7fb;
+        }
+        
+        .account-sidebar .menu-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .account-content {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+        
+        .avatar-upload {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .avatar-upload .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-left: 20px;
+            object-fit: cover;
+        }
+        
+        /* مشاركة الفاتورة كصورة */
+        .invoice-preview {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .invoice-logo {
+            font-size: 24px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .invoice-details {
+            text-align: left;
+        }
+        
+        .invoice-title {
+            font-size: 28px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .invoice-meta {
+            margin-bottom: 30px;
+        }
+        
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        
+        .invoice-table th, .invoice-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            text-align: right;
+        }
+        
+        .invoice-table th {
+            background: #f9f9f9;
+        }
+        
+        .invoice-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .invoice-total {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .invoice-footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .share-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        
+        /* نافذة التغيير الآمن لكلمة المرور */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            padding: 25px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+            transform: translateY(-50px);
+            transition: transform 0.4s;
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-title {
+            font-size: 22px;
+            color: var(--primary);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .auth-container {
+                flex-direction: column;
+            }
+            
+            .login-section {
+                max-width: 100%;
+                padding: 30px 20px;
+            }
+            
+            .info-section {
+                display: none;
+            }
+            
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                height: 100%;
+                z-index: 1000;
+                width: 80%;
+                max-width: 300px;
+                transition: right 0.3s ease;
+            }
+            
+            .sidebar.open {
+                right: 0;
+            }
+            
+            .mobile-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .social-login {
+                flex-direction: column;
+            }
+            
+            .social-btn {
+                margin: 5px 0;
+            }
+            
+            .cards-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .account-settings {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content {
+                padding: 15px;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .user-menu {
+                margin-top: 15px;
+            }
+            
+            .modal {
+                width: 95%;
+                padding: 15px;
+            }
+        }
+        
+        .circles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .circles li {
+            position: absolute;
+            display: block;
+            list-style: none;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            animation: animate 25s linear infinite;
+            bottom: -150px;
+            border-radius: 50%;
+        }
+        
+        .circles li:nth-child(1) {
+            left: 25%;
+            width: 80px;
+            height: 80px;
+            animation-delay: 0s;
+        }
+        
+        .circles li:nth-child(2) {
+            left: 10%;
+            width: 20px;
+            height: 20px;
+            animation-delay: 2s;
+            animation-duration: 12s;
+        }
+        
+        .circles li:nth-child(3) {
+            left: 70%;
+            width: 20px;
+            height: 20px;
+            animation-delay: 4s;
+        }
+        
+        .circles li:nth-child(4) {
+            left: 40%;
+            width: 60px;
+            height: 60px;
+            animation-delay: 0s;
+            animation-duration: 18s;
+        }
+        
+        .circles li:nth-child(5) {
+            left: 65%;
+            width: 20px;
+            height: 20px;
+            animation-delay: 0s;
+        }
+        
+        @keyframes animate {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+                border-radius: 0;
+            }
+            100% {
+                transform: translateY(-1000px) rotate(720deg);
+                opacity: 0;
+                border-radius: 50%;
+            }
+        }
+        
+        /* تحسينات للشعارات */
+        .social-logo {
+            width: 20px;
+            height: 20px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- واجهة تسجيل الدخول -->
+    <div class="auth-container" id="auth-container">
+        <div class="login-section">
+            <div class="logo">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <h1>نظام إدارة الفواتير</h1>
+            </div>
+            
+            <p class="welcome-text">مرحباً بك في نظام إدارة الفواتير المتكامل. يرجى تسجيل الدخول للوصول إلى لوحة التحكم.</p>
+            
+            <div class="social-login">
+                <button class="social-btn google-btn">
+                    <svg class="social-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="white" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"/></svg>
+                    جوجل
+                </button>
+                <button class="social-btn facebook-btn">
+                    <svg class="social-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><path fill="white" d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z"/></svg>
+                    فيسبوك
+                </button>
+                <button class="social-btn microsoft-btn">
+                    <svg class="social-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="white" d="M0 32h214.6v214.6H0V32zm232.4 0H448v214.6H232.4V32zM0 265.4h214.6V480H0V265.4zm232.4 0H448V480H232.4V265.4z"/></svg>
+                    مايكروسوفت
+                </button>
+            </div>
+            
+            <div style="text-align: center; margin: 20px 0; position: relative;">
+                <span style="background: #fff; padding: 0 15px; position: relative; z-index: 2;">أو</span>
+                <div style="height: 1px; background: #ddd; position: relative; top: -12px; z-index: 1;"></div>
+            </div>
+            
+            <form class="login-form" id="login-form">
+                <div class="form-group">
+                    <label for="username"><i class="fas fa-user"></i> اسم المستخدم أو البريد الإلكتروني</label>
+                    <input type="text" id="username" placeholder="أدخل اسم المستخدم أو البريد الإلكتروني" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> كلمة المرور</label>
+                    <input type="password" id="password" placeholder="أدخل كلمة المرور" required>
+                    <span class="password-toggle" id="password-toggle">
+                        <i class="far fa-eye"></i>
+                    </span>
+                </div>
+                
+                <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <input type="checkbox" id="remember">
+                        <label for="remember" style="display: inline; font-weight: normal;">تذكرني</label>
+                    </div>
+                    <a href="#" style="color: var(--primary); text-decoration: none;" id="forgot-password">نسيت كلمة المرور؟</a>
+                </div>
+                
+                <button type="submit" class="btn-login">تسجيل الدخول</button>
+            </form>
+            
+            <div class="auth-links">
+                <a href="#">إنشاء حساب جديد</a>
+                <a href="#">التواصل مع الدعم</a>
+                <a href="#">ربط الحساب برقم الهاتف</a>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <div class="info-content">
+                <h2>نظام متكامل لإدارة الفواتير</h2>
+                <p>تم تصميم هذا النظام لمساعدتك في إدارة فواتيرك بكل كفاءة وسهولة.</p>
+                
+                <ul class="features">
+                    <li><i class="fas fa-check"></i> إنشاء وتعديل الفواتير بسهولة</li>
+                    <li><i class="fas fa-check"></i> حسابات تلقائية للمبالغ والضرائب</li>
+                    <li><i class="fas fa-check"></i> تقارير مفصلة عن المبيعات</li>
+                    <li><i class="fas fa-check"></i> متابعة المدفوعات والمستحقات</li>
+                    <li><i class="fas fa-check"></i> واجهة مستخدم عصرية وسهلة</li>
+                    <li><i class="fas fa-check"></i> إدارة مستخدمين متعددة المستويات</li>
+                    <li><i class="fas fa-check"></i> إشعارات وتقارير أسبوعية</li>
+                </ul>
+                
+                <div class="quote">
+                    "نؤمن بأن إدارة الفواتير يجب أن تكون بسيطة وفعالة، لذلك صممنا هذا النظام ليواكب تطلعاتك ويساعدك في تطوير عملك"
+                </div>
+            </div>
+            
+            <ul class="circles">
+                <li></li>
+                <li></li>
+                <li></li>
+                <li></li>
+                <li></li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- لوحة التحكم -->
+    <div class="dashboard" id="dashboard">
+        <!-- شريط الهاتف -->
+        <div class="mobile-header">
+            <div class="menu-toggle" id="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+            <div class="logo">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>نظام الفواتير</span>
+            </div>
+            <div class="user-menu">
+                <i class="fas fa-bell"></i>
+            </div>
+        </div>
+        
+        <!-- الشريط الجانبي -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-file-invoice-dollar fa-2x"></i>
+                <h2>نظام الفواتير</h2>
+                <div class="user-role" id="user-role">مسؤول النظام</div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="active" data-target="dashboard-home"><i class="fas fa-home"></i> الرئيسية</li>
+                <li data-target="invoices"><i class="fas fa-file-invoice"></i> إدارة الفواتير</li>
+                <li data-target="excel-invoices"><i class="fas fa-table"></i> واجهة الإكسل</li>
+                <li data-target="draft-invoices"><i class="fas fa-edit"></i> الفواتير المسودة</li>
+                <li data-target="customers"><i class="fas fa-users"></i> العملاء</li>
+                <li data-target="reports"><i class="fas fa-chart-bar"></i> التقارير</li>
+                
+                <!-- عناصر للمسؤول فقط -->
+                <li class="admin-title" style="padding: 5px 20px; font-size: 12px; color: rgba(255,255,255,0.6);">أدوات المسؤول</li>
+                <li data-target="users" class="admin-only"><i class="fas fa-user-cog"></i> إدارة المستخدمين</li>
+                <li data-target="settings" class="admin-only"><i class="fas fa-cog"></i> إعدادات النظام</li>
+                <li data-target="audit" class="admin-only"><i class="fas fa-history"></i> سجل العمليات</li>
+                <li data-target="trash" class="admin-only"><i class="fas fa-trash"></i> سلة المحذوفات</li>
+                
+                <li id="logout-btn"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</li>
+            </ul>
+        </div>
+        
+        <!-- المحتوى الرئيسي -->
+        <div class="main-content">
+            <div class="header">
+                <h1 class="page-title" id="page-title">لوحة التحكم</h1>
+                <div class="user-menu">
+                    <div style="position: relative;">
+                        <img src="https://ui-avatars.com/api/?name=مدير+النظام&background=random" alt="User">
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <span>مدير النظام</span>
+                    <i class="fas fa-bell" style="margin-right: 20px; position: relative;">
+                        <span class="notification-badge">5</span>
+                    </i>
+                    <i class="fas fa-cog" style="margin-right: 10px; cursor: pointer;" id="settings-toggle"></i>
+                </div>
+            </div>
+            
+            <!-- قسم الرئيسية -->
+            <div class="content-section active" id="dashboard-home">
+                <!-- المحتوى الأصلي للرئيسية -->
+            </div>
+            
+            <!-- قسم إعدادات الحساب -->
+            <div class="content-section" id="account-settings">
+                <h2 class="page-title">إعدادات الحساب</h2>
+                
+                <div class="account-settings">
+                    <div class="account-sidebar">
+                        <div class="menu-item active" data-setting="profile">المعلومات الشخصية</div>
+                        <div class="menu-item" data-setting="security">الأمان</div>
+                        <div class="menu-item" data-setting="preferences">التفضيلات</div>
+                        <div class="menu-item" data-setting="notifications">الإشعارات</div>
+                        <div class="menu-item" data-setting="appearance">المظهر</div>
+                    </div>
+                    
+                    <div class="account-content">
+                        <div class="setting-section active" id="profile-setting">
+                            <h3>المعلومات الشخصية</h3>
+                            <div class="avatar-upload">
+                                <img src="https://ui-avatars.com/api/?name=مدير+النظام&background=random" alt="User" class="avatar">
+                                <div>
+                                    <button class="btn btn-primary">تغيير الصورة</button>
+                                    <p>الصور يجب أن تكون بصيغة JPG, PNG أو GIF بحجم أقصاه 2MB</p>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="profile-name">الاسم الكامل</label>
+                                    <input type="text" id="profile-name" value="مدير النظام">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-email">البريد الإلكتروني</label>
+                                    <input type="email" id="profile-email" value="admin@example.com">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="profile-phone">رقم الهاتف</label>
+                                    <input type="tel" id="profile-phone" value="+966500000000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-position">المسمى الوظيفي</label>
+                                    <input type="text" id="profile-position" value="مدير النظام">
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary">حفظ التغييرات</button>
+                        </div>
+                        
+                        <div class="setting-section" id="security-setting">
+                            <h3>إعدادات الأمان</h3>
+                            <div class="form-container">
+                                <h4>تغيير كلمة المرور</h4>
+                                <div class="form-group">
+                                    <label for="current-password">كلمة المرور الحالية</label>
+                                    <input type="password" id="current-password" placeholder="أدخل كلمة المرور الحالية">
+                                    <span class="password-toggle" id="current-password-toggle">
+                                        <i class="far fa-eye"></i>
+                                    </span>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="new-password">كلمة المرور الجديدة</label>
+                                    <input type="password" id="new-password" placeholder="أدخل كلمة المرور الجديدة">
+                                    <span class="password-toggle" id="new-password-toggle">
+                                        <i class="far fa-eye"></i>
+                                    </span>
+                                    <div class="password-strength">
+                                        <div class="password-strength-bar" id="password-strength-bar"></div>
+                                    </div>
+                                    <div class="password-hint" id="password-hint">
+                                        كلمة المرور يجب أن تحتوي على 8 أحرف على الأقل، وتشمل حروف كبيرة وصغيرة وأرقاماً ورموزاً
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="confirm-password">تأكيد كلمة المرور الجديدة</label>
+                                    <input type="password" id="confirm-password" placeholder="أكد كلمة المرور الجديدة">
+                                    <span class="password-toggle" id="confirm-password-toggle">
+                                        <i class="far fa-eye"></i>
+                                    </span>
+                                    <div class="password-hint" id="password-match"></div>
+                                </div>
+                                
+                                <button class="btn btn-primary" id="change-password-btn">تغيير كلمة المرور</button>
+                            </div>
+                            
+                            <div class="form-container" style="margin-top: 30px;">
+                                <h4>المصادقة الثنائية</h4>
+                                <p>لتعزيز أمان حسابك، يمكنك تفعيل المصادقة الثنائية</p>
+                                <div class="form-group" style="display: flex; align-items: center;">
+                                    <label style="flex: 1;">المصادقة الثنائية:</label>
+                                    <label class="switch">
+                                        <input type="checkbox" id="two-factor-toggle">
+                                        <span class="slider round"></span>
+                                    </label>
+                                </div>
+                                <button class="btn btn-primary">إعداد المصادقة الثنائية</button>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-section" id="appearance-setting">
+                            <h3>إعدادات المظهر</h3>
+                            <div class="form-group">
+                                <label>المظهر:</label>
+                                <div style="display: flex; gap: 15px; margin-top: 10px;">
+                                    <div class="theme-option" data-theme="light">
+                                        <div style="width: 80px; height: 60px; background: #f5f7fb; border: 2px solid #ddd; border-radius: 5px;"></div>
+                                        <span>فاتح</span>
+                                    </div>
+                                    <div class="theme-option" data-theme="dark">
+                                        <div style="width: 80px; height: 60px; background: #1a1a1a; border: 2px solid #444; border-radius: 5px;"></div>
+                                        <span>غامق</span>
+                                    </div>
+                                    <div class="theme-option" data-theme="auto">
+                                        <div style="width: 80px; height: 60px; background: linear-gradient(to right, #f5f7fb 50%, #1a1a1a 50%); border: 2px solid #ddd; border-radius: 5px;"></div>
+                                        <span>تلقائي</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>لون السمة:</label>
+                                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                    <div class="color-option" style="background: #4361ee;" data-color="#4361ee"></div>
+                                    <div class="color-option" style="background: #3a0ca3;" data-color="#3a0ca3"></div>
+                                    <div class="color-option" style="background: #f72585;" data-color="#f72585"></div>
+                                    <div class="color-option" style="background: #4cc9f0;" data-color="#4cc9f0"></div>
+                                    <div class="color-option" style="background: #2ec4b6;" data-color="#2ec4b6"></div>
+                                    <div class="color-option" style="background: #ff9f1c;" data-color="#ff9f1c"></div>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary">حفظ التغييرات</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- باقي الأقسام -->
+        </div>
+    </div>
+
+    <!-- نافذة تغيير كلمة المرور -->
+    <div class="modal-overlay" id="password-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">تغيير كلمة المرور</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="modal-current-password">كلمة المرور الحالية</label>
+                    <input type="password" id="modal-current-password" placeholder="أدخل كلمة المرور الحالية">
+                    <span class="password-toggle" id="modal-current-password-toggle">
+                        <i class="far fa-eye"></i>
+                    </span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modal-new-password">كلمة المرور الجديدة</label>
+                    <input type="password" id="modal-new-password" placeholder="أدخل كلمة المرور الجديدة">
+                    <span class="password-toggle" id="modal-new-password-toggle">
+                        <i class="far fa-eye"></i>
+                    </span>
+                    <div class="password-strength">
+                        <div class="password-strength-bar" id="modal-password-strength-bar"></div>
+                    </div>
+                    <div class="password-hint" id="modal-password-hint">
+                        كلمة المرور يجب أن تحتوي على 8 أحرف على الأقل، وتشمل حروف كبيرة وصغيرة وأرقاماً ورموزاً
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modal-confirm-password">تأكيد كلمة المرور الجديدة</label>
+                    <input type="password" id="modal-confirm-password" placeholder="أكد كلمة المرور الجديدة">
+                    <span class="password-toggle" id="modal-confirm-password-toggle">
+                        <i class="far fa-eye"></i>
+                    </span>
+                    <div class="password-hint" id="modal-password-match"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="modal-cancel">إلغاء</button>
+                <button class="btn btn-primary" id="modal-change-password">تغيير كلمة المرور</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- حاوية الإشعارات -->
+    <div class="notifications-container" id="notifications-container"></div>
+
+    <script>
+        // بيانات المستخدمين
+        const users = {
+            admin: {
+                password: 'admin123',
+                role: 'مسؤول النظام',
+                permissions: ['all']
+            },
+            user: {
+                password: 'user123',
+                role: 'مستخدم عادي',
+                permissions: ['invoices', 'customers', 'reports']
+            },
+            accountant: {
+                password: 'acc123',
+                role: 'محاسب',
+                permissions: ['invoices', 'customers', 'reports', 'add-invoice']
+            }
+        };
+        
+        // بيانات التطبيق
+        let appData = {
+            invoices: [],
+            drafts: [],
+            trash: [],
+            settings: {
+                theme: 'light',
+                primaryColor: '#4361ee',
+                notifications: true
+            }
+        };
+        
+        // تحميل البيانات من localStorage إذا وجدت
+        function loadAppData() {
+            const savedData = localStorage.getItem('invoiceAppData');
+            if (savedData) {
+                appData = JSON.parse(savedData);
+            }
+        }
+        
+        // حفظ البيانات إلى localStorage
+        function saveAppData() {
+            localStorage.setItem('invoiceAppData', JSON.stringify(appData));
+        }
+        
+        // تطبيق إعدادات المظهر
+        function applyAppearanceSettings() {
+            document.documentElement.style.setProperty('--primary', appData.settings.primaryColor);
+            
+            if (appData.settings.theme === 'dark') {
+                document.body.classList.add('dark-theme');
+            } else {
+                document.body.classList.remove('dark-theme');
+            }
+        }
+        
+        // إظهار إشعار
+        function showNotification(title, message, type = 'info') {
+            if (!appData.settings.notifications) return;
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <div class="notification-content">
+                    <div class="notification-title">${title}</div>
+                    <div class="notification-message">${message}</div>
+                </div>
+                <button class="notification-close"><i class="fas fa-times"></i></button>
+            `;
+            
+            document.getElementById('notifications-container').appendChild(notification);
+            
+            // إغلاق الإشعار عند النقر على الزر
+            notification.querySelector('.notification-close').addEventListener('click', function() {
+                notification.remove();
+            });
+            
+            // إزالة الإشعار تلقائياً بعد 5 ثوان
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+        
+        // التحقق من قوة كلمة المرور
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            
+            // إذا كانت كلمة المرور طويلة بما يكفي
+            if (password.length >= 8) strength += 20;
+            
+            // إذا كانت تحتوي على أحرف صغيرة
+            if (password.match(/[a-z]/)) strength += 20;
+            
+            // إذا كانت تحتوي على أحرف كبيرة
+            if (password.match(/[A-Z]/)) strength += 20;
+            
+            // إذا كانت تحتوي على أرقام
+            if (password.match(/[0-9]/)) strength += 20;
+            
+            // إذا كانت تحتوي على رموز خاصة
+            if (password.match(/[^a-zA-Z0-9]/)) strength += 20;
+            
+            return strength;
+        }
+        
+        // تحديث مؤشر قوة كلمة المرور
+        function updatePasswordStrengthBar(password, strengthBarId, hintId) {
+            const strength = checkPasswordStrength(password);
+            const strengthBar = document.getElementById(strengthBarId);
+            const hint = document.getElementById(hintId);
+            
+            strengthBar.className = 'password-strength-bar';
+            
+            if (password.length === 0) {
+                strengthBar.style.width = '0%';
+                hint.style.display = 'none';
+                return;
+            }
+            
+            hint.style.display = 'block';
+            
+            if (strength < 40) {
+                strengthBar.classList.add('password-strength-weak');
+                hint.innerHTML = 'كلمة المرور ضعيفة. يجب أن تحتوي على 8 أحرف على الأقل، وتشمل حروف كبيرة وصغيرة وأرقاماً ورموزاً';
+                hint.style.color = '#ff4757';
+            } else if (strength < 80) {
+                strengthBar.classList.add('password-strength-medium');
+                hint.innerHTML = 'كلمة المرور متوسطة. جرب إضافة رموز خاصة لجعلها أقوى';
+                hint.style.color = '#ffa502';
+            } else {
+                strengthBar.classList.add('password-strength-strong');
+                hint.innerHTML = 'كلمة المرور قوية. يمكنك استخدامها بأمان';
+                hint.style.color = '#2ed573';
+            }
+        }
+        
+        // التحقق من تطابق كلمتي المرور
+        function checkPasswordMatch(password, confirmPassword, matchElementId) {
+            const matchElement = document.getElementById(matchElementId);
+            
+            if (password.length === 0 || confirmPassword.length === 0) {
+                matchElement.style.display = 'none';
+                return false;
+            }
+            
+            matchElement.style.display = 'block';
+            
+            if (password === confirmPassword) {
+                matchElement.innerHTML = 'كلمتا المرور متطابقتان';
+                matchElement.style.color = '#2ed573';
+                return true;
+            } else {
+                matchElement.innerHTML = 'كلمتا المرور غير متطابقتان';
+                matchElement.style.color = '#ff4757';
+                return false;
+            }
+        }
+        
+        // تبديل عرض كلمة المرور
+        function setupPasswordToggle(toggleId, inputId) {
+            const toggle = document.getElementById(toggleId);
+            const input = document.getElementById(inputId);
+            
+            toggle.addEventListener('click', function() {
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    toggle.innerHTML = '<i class="far fa-eye-slash"></i>';
+                } else {
+                    input.type = 'password';
+                    toggle.innerHTML = '<i class="far fa-eye"></i>';
+                }
+            });
+        }
+        
+        // فتح نافذة تغيير كلمة المرور
+        function openPasswordModal() {
+            document.getElementById('password-modal').classList.add('active');
+        }
+        
+        // إغلاق نافذة تغيير كلمة المرور
+        function closePasswordModal() {
+            document.getElementById('password-modal').classList.remove('active');
+            
+            // مسح الحقول
+            document.getElementById('modal-current-password').value = '';
+            document.getElementById('modal-new-password').value = '';
+            document.getElementById('modal-confirm-password').value = '';
+            
+            // إعادة تعيين المؤشرات
+            document.getElementById('modal-password-strength-bar').className = 'password-strength-bar';
+            document.getElementById('modal-password-strength-bar').style.width = '0%';
+            document.getElementById('modal-password-hint').style.display = 'none';
+            document.getElementById('modal-password-match').style.display = 'none';
+        }
+        
+        // تغيير كلمة المرور
+        function changePassword(currentPassword, newPassword, username) {
+            if (users[username] && users[username].password === currentPassword) {
+                users[username].password = newPassword;
+                showNotification('تم بنجاح', 'تم تغيير كلمة المرور بنجاح', 'success');
+                return true;
+            } else {
+                showNotification('خطأ', 'كلمة المرور الحالية غير صحيحة', 'warning');
+                return false;
+            }
+        }
+        
+        // تهيئة التطبيق عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAppData();
+            applyAppearanceSettings();
+            
+            // إعداد تبديل كلمات المرور
+            setupPasswordToggle('password-toggle', 'password');
+            setupPasswordToggle('current-password-toggle', 'current-password');
+            setupPasswordToggle('new-password-toggle', 'new-password');
+            setupPasswordToggle('confirm-password-toggle', 'confirm-password');
+            setupPasswordToggle('modal-current-password-toggle', 'modal-current-password');
+            setupPasswordToggle('modal-new-password-toggle', 'modal-new-password');
+            setupPasswordToggle('modal-confirm-password-toggle', 'modal-confirm-password');
+            
+            // متابعة قوة كلمة المرور
+            document.getElementById('new-password').addEventListener('input', function() {
+                updatePasswordStrengthBar(this.value, 'password-strength-bar', 'password-hint');
+                checkPasswordMatch(this.value, document.getElementById('confirm-password').value, 'password-match');
+            });
+            
+            document.getElementById('confirm-password').addEventListener('input', function() {
+                checkPasswordMatch(document.getElementById('new-password').value, this.value, 'password-match');
+            });
+            
+            document.getElementById('modal-new-password').addEventListener('input', function() {
+                updatePasswordStrengthBar(this.value, 'modal-password-strength-bar', 'modal-password-hint');
+                checkPasswordMatch(this.value, document.getElementById('modal-confirm-password').value, 'modal-password-match');
+            });
+            
+            document.getElementById('modal-confirm-password').addEventListener('input', function() {
+                checkPasswordMatch(document.getElementById('modal-new-password').value, this.value, 'modal-password-match');
+            });
+            
+            // فتح نافذة تغيير كلمة المرور
+            document.getElementById('forgot-password').addEventListener('click', function(e) {
+                e.preventDefault();
+                openPasswordModal();
+            });
+            
+            // إغلاق نافذة تغيير كلمة المرور
+            document.getElementById('modal-close').addEventListener('click', closePasswordModal);
+            document.getElementById('modal-cancel').addEventListener('click', closePasswordModal);
+            
+            // تغيير كلمة المرور من النافذة
+            document.getElementById('modal-change-password').addEventListener('click', function() {
+                const currentPassword = document.getElementById('modal-current-password').value;
+                const newPassword = document.getElementById('modal-new-password').value;
+                const confirmPassword = document.getElementById('modal-confirm-password').value;
+                const username = document.getElementById('username').value || 'admin';
+                
+                if (!currentPassword || !newPassword || !confirmPassword) {
+                    showNotification('خطأ', 'يرجى ملء جميع الحقول', 'warning');
+                    return;
+                }
+                
+                if (newPassword !== confirmPassword) {
+                    showNotification('خطأ', 'كلمتا المرور غير متطابقتان', 'warning');
+                    return;
+                }
+                
+                if (changePassword(currentPassword, newPassword, username)) {
+                    closePasswordModal();
+                }
+            });
+            
+            // تغيير كلمة المرور من صفحة الإعدادات
+            document.getElementById('change-password-btn').addEventListener('click', function() {
+                const currentPassword = document.getElementById('current-password').value;
+                const newPassword = document.getElementById('new-password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+                const username = document.getElementById('username').value || 'admin';
+                
+                if (!currentPassword || !newPassword || !confirmPassword) {
+                    showNotification('خطأ', 'يرجى ملء جميع الحقول', 'warning');
+                    return;
+                }
+                
+                if (newPassword !== confirmPassword) {
+                    showNotification('خطأ', 'كلمتا المرور غير متطابقتان', 'warning');
+                    return;
+                }
+                
+                changePassword(currentPassword, newPassword, username);
+            });
+            
+            // تسجيل الدخول
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                if (users[username] && users[username].password === password) {
+                    document.getElementById('auth-container').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'grid';
+                    
+                    // إضافة تأثير عند تحميل اللوحة
+                    setTimeout(() => {
+                        document.getElementById('dashboard').classList.add('loaded');
+                    }, 100);
+                    
+                    // تحديث واجهة المستخدم بناء على الصلاحيات
+                    updateUIForUser(username);
+                    
+                    // إظهار إشعار ترحيبي
+                    showNotification('مرحباً', 'تم تسجيل الدخول بنجاح إلى نظام إدارة الفواتير', 'success');
+                } else {
+                    showNotification('خطأ', 'اسم المستخدم أو كلمة المرور غير صحيحة', 'warning');
+                }
+            });
+            
+            // تسجيل الخروج
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                document.getElementById('dashboard').classList.remove('loaded');
+                setTimeout(() => {
+                    document.getElementById('auth-container').style.display = 'flex';
+                    document.getElementById('dashboard').style.display = 'none';
+                }, 500);
+            });
+            
+            // تنقل القائمة الجانبية
+            const menuItems = document.querySelectorAll('.sidebar-menu li');
+            const contentSections = document.querySelectorAll('.content-section');
+            
+            menuItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    if (this.id === 'logout-btn') return;
+                    
+                    // إزالة النشاط من جميع العناصر
+                    menuItems.forEach(i => i.classList.remove('active'));
+                    contentSections.forEach(s => s.classList.remove('active'));
+                    
+                    // إضافة النشاط للعنصر المحدد
+                    this.classList.add('active');
+                    
+                    // إظهار القسم المحدد
+                    const target = this.getAttribute('data-target');
+                    document.getElementById(target).classList.add('active');
+                    
+                    // تحديث عنوان الصفحة
+                    document.getElementById('page-title').textContent = this.textContent.trim();
+                    
+                    // إغلاق القائمة الجانبية على الهاتف
+                    if (window.innerWidth <= 992) {
+                        document.getElementById('sidebar').classList.remove('open');
+                    }
+                });
+            });
+            
+            // تبديل القائمة الجانبية على الهاتف
+            document.getElementById('menu-toggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('open');
+            });
+            
+            // فتح إعدادات الحساب
+            document.getElementById('settings-toggle').addEventListener('click', function() {
+                // إخفاء جميع الأقسام
+                contentSections.forEach(s => s.classList.remove('active'));
+                
+                // إزالة النشاط من جميع عناصر القائمة
+                menuItems.forEach(i => i.classList.remove('active'));
+                
+                // إظهار قسم إعدادات الحساب
+                document.getElementById('account-settings').classList.add('active');
+                
+                // تحديث عنوان الصفحة
+                document.getElementById('page-title').textContent = 'إعدادات الحساب';
+            });
+            
+            // تبديل أقسام إعدادات الحساب
+            document.querySelectorAll('.account-sidebar .menu-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    // إزالة النشاط من جميع العناصر
+                    document.querySelectorAll('.account-sidebar .menu-item').forEach(i => i.classList.remove('active'));
+                    document.querySelectorAll('.setting-section').forEach(s => s.classList.remove('active'));
+                    
+                    // إضافة النشاط للعنصر المحدد
+                    this.classList.add('active');
+                    
+                    // إظهار القسم المحدد
+                    const target = this.getAttribute('data-setting');
+                    document.getElementById(`${target}-setting`).classList.add('active');
+                });
+            });
+            
+            // تغيير السمة
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    appData.settings.theme = this.getAttribute('data-theme');
+                    applyAppearanceSettings();
+                    saveAppData();
+                    showNotification('تم التغيير', 'تم تغيير السمة بنجاح', 'success');
+                });
+            });
+            
+            // تغيير اللون
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    appData.settings.primaryColor = this.getAttribute('data-color');
+                    applyAppearanceSettings();
+                    saveAppData();
+                    showNotification('تم التغيير', 'تم تغيير اللون بنجاح', 'success');
+                });
+            });
+            
+            // محاكاة تسجيل الدخول الاجتماعي
+            document.querySelectorAll('.social-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    showNotification('تسجيل الدخول', 'سيتم توجيهك إلى صفحة تسجيل الدخول عبر ' + this.textContent.trim(), 'info');
+                });
+            });
+        });
+        
+        // تحديث واجهة المستخدم بناء على الصلاحيات
+        function updateUIForUser(username) {
+            const user = users[username];
+            document.getElementById('user-role').textContent = user.role;
+            
+            // إخفاء أقسام المسؤولين إذا لم يكن المستخدم مسؤولاً
+            if (!user.permissions.includes('all')) {
+                document.querySelectorAll('.admin-only').forEach(item => {
+                    item.style.display = 'none';
+                });
+            }
+        }
+    </script>
+</body>
+</html>
